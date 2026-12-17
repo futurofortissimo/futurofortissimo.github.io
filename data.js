@@ -1,5 +1,166 @@
 export const rawData = [
     {
+        "url": "https://fortissimo.substack.com/p/ff159-sono-cinese",
+        "title": "🎼 ff.159 Sono cinese!",
+        "subtitle": "Citt&#224; grandi come Paesi, Stati che costruiscono e il carattere del cambiamento",
+        "keypoints": [
+            "Costruire l’Austria in 40 anni?",
+            "Ingegneri contro avvocati, chi vincerà?",
+            "Yi , jing , wu wei e altri ideogrammi"
+        ],
+        "subchapters": [
+            {
+                "title": "🇦🇹 ff.159.1 L’Austria in 45 anni",
+                "link": "https://fortissimo.substack.com/i/224132068/ff1591-laustria-in-45-anni",
+                "content": "Come forse ricorderete, l’anno scorso sono stato in Cina, tra Hong Kong e Shenzhen. Due città quasi gemelle: una che vive di storia e di strati sovrapposti, l’altra “nata” 46 anni fa. Mi hanno folgorato, sono stati un “buco nero” densissimo di stimoli, idee e valori che mi costringevano a vivere una continua sovrapposizione di stati ( 🎼 ff.117 Viviamo in una simulazione ). Ma soprattutto, Shenzhen mi ha fatto vedere il futuro. In 45 anni è passata da una cittadina di circa 30mila abitanti ( 314mila se si considera anche la contea di Bao’an ) a oltre 18 milioni di residenti. E a un PIL di 477 miliardi di euro, poco meno dei 518 dell’Austria . E, avendo visto il futuro, tanto caro a questa newsletter, ho pensato di tornare a parlarne.",
+                "images": [
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/938f2899-87ef-4a4c-97fc-5dc67979d6a0_1634x919.jpeg",
+                        "caption": ""
+                    }
+                ],
+                "references": [
+                    {
+                        "text": "314mila se si considera anche la contea di Bao’an",
+                        "url": "https://unhabitat.org/sites/default/files/2019/11/the_story_of_shenzhen_2nd_edition_sep_2019.pdf"
+                    },
+                    {
+                        "text": "PIL di 477 miliardi di euro,",
+                        "url": "https://tjj.sz.gov.cn/zwgk/zfxxgkml/tjsj/tjgb/content/post_12803919.html"
+                    },
+                    {
+                        "text": "dell’Austria",
+                        "url": "https://www.statistik.at/statistiken/volkswirtschaft-und-oeffentliche-finanzen/volkswirtschaftliche-gesamtrechnungen/bruttoinlandsprodukt-und-hauptaggregate"
+                    }
+                ],
+                "connections": [
+                    {
+                        "text": "🎼 ff.117 Viviamo in una simulazione",
+                        "url": "https://fortissimo.substack.com/p/ff117-viviamo-in-una-simulazione"
+                    }
+                ]
+            },
+            {
+                "title": "🆚 ff.159.2 Ingegneri vs avvocati",
+                "link": "https://fortissimo.substack.com/i/224132068/ff1592-ingegneri-vs-avvocati",
+                "content": "Anzitutto, per capire di più di questa impressionante evoluzione, sono partito da Breakneck, China’s Quest to Engineer the Future di Dan Wang. Ecco alcuni spunti: La Cina è uno stato di ingegneri, gli Stati Uniti di avvocati. Nel 2002, 9 membri del Comitato Permanente Cinese avevano una formazione tecnica ( Li e White, Asian Survey ). Dall’altra parte, cinque degli ultimi dieci presidenti americani hanno studiato legge, e almeno metà del Congresso ha una laurea in giurisprudenza. 2008: data di approvazione dell’alta velocità tra San Francisco e Los Angeles e inizio della costruzione della “TAV” Pechino–Shanghai. Entrambe 1.300 km. La Cina inaugura la linea nel 2011, per 36 miliardi di dollari (1.35 miliardi di passeggeri in 10 anni); intanto, la California, dopo aver speso 128 miliardi di dollari sta ancora aspettando… Il “Made in China” è passato da essere sinonimo di bassa qualità a un motore di continuo apprendimento, process knowledge ( ⛏️ ff.42 Made in China (pt.1) ). Una parabola che ha seguito, lo scorso secolo, anche il “Made in Japan”, passato da sinonimo di scadente a garanzia di valore.",
+                "images": [
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/36d10234-b6a9-40af-91e1-be52dc10237c_977x1500.jpeg",
+                        "caption": "China’s Quest to Engineer the Future, Dan Wang (via futuro fortissimo)"
+                    }
+                ],
+                "references": [
+                    {
+                        "text": "Breakneck, China’s Quest to Engineer the Future",
+                        "url": "https://wwnorton.com/books/9781324106036"
+                    },
+                    {
+                        "text": "China’s Quest to Engineer the Future, Dan Wang (via futuro fortissimo)",
+                        "url": "https://link.amazon/B06JrBfdD"
+                    },
+                    {
+                        "text": "Li e White, Asian Survey",
+                        "url": "https://online.ucpress.edu/as/article-abstract/43/4/553/92691/The-Sixteenth-Central-Committee-of-the-Chinese"
+                    },
+                    {
+                        "text": "nel 2011, per 36 miliardi di dollari",
+                        "url": "http://www.china-railway.com.cn/xwzx/rdzt/jhgt10/yycg/202201/t20220103_119243.html"
+                    },
+                    {
+                        "text": "128 miliardi di dollari",
+                        "url": "https://hsr.ca.gov/wp-content/uploads/2025/08/2025-Project-Update-Report-SUP-FINAL-081925-A11Y.pdf"
+                    }
+                ],
+                "connections": [
+                    {
+                        "text": "⛏️ ff.42 Made in China (pt.1)",
+                        "url": "https://fortissimo.substack.com/p/ff41-made-in-china-pt1"
+                    }
+                ]
+            },
+            {
+                "title": "🏗️ ff.159.3 Fare (per fermare il declino?)",
+                "link": "https://fortissimo.substack.com/i/224132068/ff1593-fare-per-fermare-il-declino",
+                "content": "Il concetto del costruire, del “Made” è fondamentale. Per anni, l’Occidente ha parlato di startup, di innovazione, di “ Zero to One ”, tutto rigorosamente digitale e dematerializzato. Però, però, però. Andy Grove, storico CEO di Intel, già nel 2010 sottolineava l’importanza di costruire, spostando l’attenzione dal “ the mythical moment of creation ” allo “ scaling up ”. L’attitudine al fare è, secondo Wang esemplificata perfettamente dai templi cinesi: costruiti in legno e carta così da richiedere continua manutenzione, anche del know-how . L’eternità non deve abitare un edificio, ma chi lo costruisce. Leys, The Hall of Uselessness Solo così, si evita di pagare 96 milioni di dollari per “riscoprire” il FOGBANK, dopo che tutti si erano dimenticati come produrlo . PS. Questa mentalità per scalare il manufacturing non si “copia-incolla” facilmente. Inutile, poi che - proprio l’Austria - abbia chiesto a Silvia Lindtner (moglie di Wang) di creare “una Shenzhen nelle Alpi”. Chiudiamo il loop tornando al passato. Se il Giappone è ormai simbolo di una malinconica adolescenza, tra Pokémon e Hello Kitty ( 🈵 ff.74.3 Sono giapponese! ); la Cina sembra la sua controparte proiettata al nostro futuro. Come prevederlo, questo futuro? Magari consultando l’oracolo dell’ Yi Jing . Lo ammetto: non sapevo dell’esistenza di questo libro, equivalente per la cultura cinese a Bibbia o Corano. L’ho scoperto per caso in biblioteca. Lo straordinario viaggio dell’Yi Jing (I Ching) è un libro incompiuto, per la morte prematura di Vittorio Capecchi, professore emerito dell’Università di Bologna è recentemente scomparso. Da appassionato di etimologia, l’analisi degli ideogrammi, così visivamente esplicativi, mi ha affascinato sin da subito. Ecco una lettura sui due ideogrammi principali, Yi e Jing, secondo il sinologo Javary : 易, yì , : sopra il sole 日, sotto i segni della pioggia che cade 勿. Sole, pioggia, di nuovo sole: il continuo cambiamento. 經, jing : un filo di seta 糹frutto del lavoro ordinato di macchine 巛 (corrente, flusso) e 工 (lavoro, squadra). Trovare ordine nel continuo cambiamento, quindi. Cambiamento del meteo, in un “ november rain ” per tanti depressivo, ma non solo. Cambiamento in un novembre che suggerisce la fine dell’anno, amplificando altri cambiamenti. Ha risuonato particolarmente, quest’anno, che si chiude per me dopo tanti cambiamenti. Ora che è tutto un po’ meno fisico, d’ endurance e d’IRONMAN. Ma soprattuto ha risuonato in questo mese di attesa: della prima neve, del natale, di giornate più lungge o di una chiamata (come quella dall’ospedale per rimuovere la placca alla clavicola). Novembre, l’Yijing e la Cina mi hanno paradossalmente insegnato ad accettare i tempi “morti”, le attese naturali, non agendo, non facendo nulla (il wu wei visto in ☯️ ff.108.3 Essere acqua ). E voi, riuscite a non fare nulla quando il mondo costruisce Shenzhen in 45 anni? It takes character to sit with all that cash and to do nothing. I didn’t get top where I am by going after mediocre opportunities. Charles T. Munger , Poor Charlie’s Almanack E con questo è tutto. Al prossimo 10, 20 o 30! Intanto, se vuoi, puoi lasciare: ☕ un caffè ❤️ un cuoricino © futuro fortissimo | michele merelli",
+                "images": [
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/80e07c25-c42a-42b3-930a-fd18a9fd0e22_258x387.jpeg",
+                        "caption": ""
+                    },
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/293ea320-39e0-4ed8-a172-f2dae5bef2bc_1200x676.jpeg",
+                        "caption": "Il santuario di Ise (Giappone), ricostruito da capo ogni vent’anni dal 690 d.C."
+                    },
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/99c09199-d307-400e-beb6-409edafb6d1c_601x923.jpeg",
+                        "caption": ""
+                    },
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/fc9af053-0020-48fb-80ba-6d88ead7465e_517x919.jpeg",
+                        "caption": ""
+                    },
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/b88119c3-5239-40df-977f-3a5b27313b2d_1200x1153.png",
+                        "caption": "Diagramma degli esagrammi di Leibniz"
+                    },
+                    {
+                        "src": "https://www.kungfuscuolaxindao.it/wu-wei/",
+                        "caption": "Ideogrammi del wu wei , il non-agire taoista."
+                    }
+                ],
+                "references": [
+                    {
+                        "text": "The Hall of Uselessness",
+                        "url": "https://link.amazon/B0g1xqoSJ"
+                    },
+                    {
+                        "text": "96 milioni di dollari per “riscoprire” il FOGBANK, dopo che tutti si erano dimenticati come produrlo",
+                        "url": "https://en.wikipedia.org/wiki/Fogbank"
+                    },
+                    {
+                        "text": "Silvia Lindtner",
+                        "url": "https://chinese-studies-blog.org/blog/silvia-lindtner"
+                    },
+                    {
+                        "text": "Lo straordinario viaggio dell’Yi Jing (I Ching)",
+                        "url": "https://link.amazon/B0caDCBmf"
+                    },
+                    {
+                        "text": "Yi e Jing, secondo il sinologo Javary",
+                        "url": "https://www.cyrillejavary.com/souplessedudragon1/"
+                    },
+                    {
+                        "text": "Ideogrammi del wu wei",
+                        "url": "https://www.kungfuscuolaxindao.it/wu-wei/"
+                    },
+                    {
+                        "text": "Poor Charlie’s Almanack",
+                        "url": "https://www.goodreads.com/work/quotes/3406894"
+                    },
+                    {
+                        "text": "un caffè",
+                        "url": "https://www.paypal.com/paypalme/MicheleMerelli"
+                    },
+                    {
+                        "text": "michele merelli",
+                        "url": "https://www.linkedin.com/in/michelemerelli/"
+                    }
+                ],
+                "connections": [
+                    {
+                        "text": "🈵 ff.74.3 Sono giapponese!",
+                        "url": "https://fortissimo.substack.com/i/137321489/ff743-sono-giapponese"
+                    },
+                    {
+                        "text": "☯️ ff.108.3 Essere acqua",
+                        "url": "https://fortissimo.substack.com/i/148256057/ff1083-essere-acqua"
+                    }
+                ]
+            }
+        ]
+    },
+    {
         "url": "https://fortissimo.substack.com/p/ff158-intelligenza-microscopica",
         "title": "🎼 ff.158 Intelligenza microscopica",
         "subtitle": "Riemann e altre congetture",
