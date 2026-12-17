@@ -1,0 +1,41 @@
+# Temporary diagnostic: runs only on the fix/substack-rss-sync-403 PR to see how
+# GitHub-hosted runners are treated by Substack/Cloudflare. Read-only, no pushes.
+name: Substack fetch probe (diagnostic)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q beautifulsoup4 lxml
+      - name: Probe Substack endpoints with different clients
+        run: |
+          UA_OLD='ff-rss-sync/1.0'
+          UA_BROWSER='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          for u in https://fortissimo.substack.com/feed 'https://fortissimo.substack.com/api/v1/archive?sort=new&limit=3' https://fortissimo.substack.com/api/v1/posts/ff159-sono-cinese; do
+            for ua in "$UA_OLD" 'Python-urllib/3.12' "$UA_BROWSER"; do
+              printf 'curl UA=[%s] %s -> ' "$ua" "$u"
+              curl -s -o /tmp/b -w '%{http_code}\n' -A "$ua" "$u"; head -c 40 /tmp/b | grep -q 'error code' && head -c 40 /tmp/b && echo
+            done
+            printf 'urllib UA=[%s] %s -> ' "$UA_OLD" "$u"
+            U="$u" UA="$UA_OLD" python - <<'PY'
+          import os, urllib.request
+          req = urllib.request.Request(os.environ["U"], headers={"User-Agent": os.environ["UA"]})
+          try:
+              print(urllib.request.urlopen(req, timeout=60).status)
+          except Exception as e:
+              print(e)
+          PY
+          done
+      - name: Run the fixed sync (dry run)
+        run: python scripts/rss_sync_data.py --check

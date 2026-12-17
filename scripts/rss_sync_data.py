@@ -21,9 +21,13 @@ Usage:
 import argparse
 import json
 import re
+import shutil
+import subprocess
 import sys
+import time
 import unicodedata
 import urllib.parse
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -105,9 +109,7 @@ def live_permalinks(post_url):
     data-href with the canonical permalink already assembled.
     """
     try:
-        req = urllib.request.Request(post_url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            html = r.read().decode("utf-8", "replace")
+        html = http_get(post_url).decode("utf-8", "replace")
     except Exception as exc:  # noqa: BLE001 - network is best-effort
         print(f"  ! could not fetch {post_url} ({exc}); falling back to derived slugs")
         return []
@@ -220,10 +222,110 @@ def parse_post(title, link, subtitle, html):
     }
 
 
-def fetch_feed():
-    req = urllib.request.Request(FEED_URL, headers={"User-Agent": "ff-rss-sync/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+# Substack sits behind Cloudflare, which answers requests whose User-Agent is
+# "Python-urllib/x.y" with HTTP 403 (Cloudflare error 1010, "banned browser
+# signature"). GitHub-hosted runners also get intermittent 403s on /feed.
+# curl (different TLS/HTTP fingerprint, browser-like headers) is tried first,
+# then urllib with a browser User-Agent; if /feed stays blocked, the feed is
+# rebuilt from Substack's public JSON API (/api/v1/archive + /api/v1/posts/<slug>),
+# whose body_html is the same HTML as the RSS <content:encoded>.
+BROWSER_UA = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Safari/537.36"
+)
+BROWSER_HEADERS = {
+    "User-Agent": BROWSER_UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7",
+    "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
+}
+ARCHIVE_API = "https://fortissimo.substack.com/api/v1/archive?sort=new&limit=20"
+POST_API = "https://fortissimo.substack.com/api/v1/posts/{slug}"
+
+
+def _curl_get(url, timeout=60):
+    curl = shutil.which("curl")
+    if not curl:
+        raise RuntimeError("curl not found")
+    cmd = [curl, "-sSL", "--compressed", "--max-time", str(timeout), "-w", "\n%{http_code}"]
+    for k, v in BROWSER_HEADERS.items():
+        cmd += ["-H", f"{k}: {v}"]
+    out = subprocess.run(cmd + [url], capture_output=True, timeout=timeout + 10)
+    body, _, code = out.stdout.rpartition(b"\n")
+    status = int(code) if code.isdigit() else 0
+    if out.returncode != 0 or status != 200:
+        detail = out.stderr.decode("utf-8", "replace").strip() or body[:40].decode("utf-8", "replace")
+        raise RuntimeError(f"curl exit {out.returncode}, HTTP {status}: {detail}")
+    return body
+
+
+def _urllib_get(url, timeout=60):
+    req = urllib.request.Request(url, headers=BROWSER_HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+
+def http_get(url, attempts=3):
+    """GET url via curl, then urllib with browser headers; retry transient errors."""
+    errors = []
+    for attempt in range(attempts):
+        for name, fn in (("curl", _curl_get), ("urllib", _urllib_get)):
+            try:
+                return fn(url)
+            except Exception as exc:  # noqa: BLE001 - collected and reported below
+                errors.append(f"{name}: {exc}")
+        if attempt < attempts - 1:
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"GET {url} failed: " + " | ".join(errors[-4:]))
+
+
+def _rss_cdata(text):
+    """Encode text the way Substack's RSS does inside CDATA: non-ASCII as &#NNN;."""
+    return "".join(c if ord(c) < 128 else f"&#{ord(c)};" for c in (text or ""))
+
+
+def feed_from_api():
+    """Rebuild an RSS document equivalent to /feed from Substack's public JSON API."""
+    from xml.sax.saxutils import escape
+
+    archive = json.loads(http_get(ARCHIVE_API).decode("utf-8"))
+    posts = archive.get("posts", []) if isinstance(archive, dict) else archive
+    items = []
+    for p in posts:
+        slug = p.get("slug")
+        if not slug or not FF_CODE.search(p.get("title") or ""):
+            continue
+        d = json.loads(http_get(POST_API.format(slug=slug)).decode("utf-8"))
+        if d.get("audience") not in (None, "everyone"):
+            continue  # paywalled: the RSS item would not carry the full body either
+        link = d.get("canonical_url") or f"https://fortissimo.substack.com/p/{slug}"
+        items.append(
+            "<item>"
+            f"<title><![CDATA[{(d.get('title') or '').replace(']]>', '')}]]></title>"
+            f"<link>{escape(link)}</link>"
+            f"<description><![CDATA[{_rss_cdata(d.get('description'))}]]></description>"
+            f"<content:encoded><![CDATA[{d.get('body_html') or ''}]]></content:encoded>"
+            "</item>"
+        )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">'
+        "<channel>" + "".join(items) + "</channel></rss>"
+    )
+    return xml.encode("utf-8")
+
+
+def fetch_feed():
+    try:
+        raw = http_get(FEED_URL)
+        if b"<rss" in raw[:500] or b"<item" in raw:
+            print(f"feed: fetched {FEED_URL} ({len(raw)} bytes)")
+            return raw
+        print("  ! /feed answered 200 but not RSS; trying the JSON API")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  ! /feed unavailable ({exc}); falling back to Substack JSON API")
+    raw = feed_from_api()
+    print(f"feed: rebuilt from Substack JSON API ({len(raw)} bytes)")
+    return raw
 
 
 def main():

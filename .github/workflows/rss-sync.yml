@@ -78,12 +78,25 @@ jobs:
           git commit -m "chore(rss-sync): sync Substack issues, SEO pages, libri, feed & sitemap"
           git push -f origin bot/rss-sync
           OPEN_PR=$(gh pr list --head bot/rss-sync --state open --json number --jq '.[0].number // empty')
-          if [ -z "$OPEN_PR" ]; then
-            gh pr create \
+          if [ -n "$OPEN_PR" ]; then
+            echo "Updated existing PR #$OPEN_PR"
+          elif gh pr create \
               --base main \
               --head bot/rss-sync \
               --title "chore(rss-sync): aggiornamento automatico archivio da Substack" \
-              --body "Sincronizzazione automatica da \`https://fortissimo.substack.com/feed\` via \`scripts/rss_sync_data.py\`, rigenerazione pagine SEO trilingue (\`archivio/\`, \`en/archive/\`, \`hi/archive/\`), traduzioni \`i18n/\`, \`libri/books_cited.json\`, \`sitemap.xml\` e \`feed.xml\`."
+              --body "Sincronizzazione automatica da \`https://fortissimo.substack.com/feed\` via \`scripts/rss_sync_data.py\`, rigenerazione pagine SEO trilingue (\`archivio/\`, \`en/archive/\`, \`hi/archive/\`), traduzioni \`i18n/\`, \`libri/books_cited.json\`, \`sitemap.xml\` e \`feed.xml\`."; then
+            :
           else
-            echo "Updated existing PR #$OPEN_PR"
+            # The synced commit is already safe on bot/rss-sync. If the repo/org setting
+            # "Allow GitHub Actions to create and approve pull requests" is off, do not
+            # fail the run: surface the branch and a compare link instead.
+            COMPARE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...bot/rss-sync?expand=1"
+            echo "::warning title=PR not opened::Synced issues are on branch bot/rss-sync, but the pull request could not be created. Open it here: ${COMPARE}"
+            {
+              echo "### Substack RSS sync: branch updated, PR not opened"
+              echo
+              echo "The synced commit was pushed to \`bot/rss-sync\`. Creating the PR failed (for example because *Allow GitHub Actions to create and approve pull requests* is disabled)."
+              echo
+              echo "[Open a PR from bot/rss-sync](${COMPARE})"
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
