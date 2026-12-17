@@ -17,25 +17,39 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -q beautifulsoup4 lxml
-      - name: Probe Substack endpoints with different clients
+      - run: python -m pip install -q beautifulsoup4 lxml curl_cffi feedparser requests
+      - name: Inspect the 403
         run: |
-          UA_OLD='ff-rss-sync/1.0'
-          UA_BROWSER='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-          for u in https://fortissimo.substack.com/feed 'https://fortissimo.substack.com/api/v1/archive?sort=new&limit=3' https://fortissimo.substack.com/api/v1/posts/ff159-sono-cinese; do
-            for ua in "$UA_OLD" 'Python-urllib/3.12' "$UA_BROWSER"; do
-              printf 'curl UA=[%s] %s -> ' "$ua" "$u"
-              curl -s -o /tmp/b -w '%{http_code}\n' -A "$ua" "$u"; head -c 40 /tmp/b | grep -q 'error code' && head -c 40 /tmp/b && echo
-            done
-            printf 'urllib UA=[%s] %s -> ' "$UA_OLD" "$u"
-            U="$u" UA="$UA_OLD" python - <<'PY'
-          import os, urllib.request
-          req = urllib.request.Request(os.environ["U"], headers={"User-Agent": os.environ["UA"]})
-          try:
-              print(urllib.request.urlopen(req, timeout=60).status)
-          except Exception as e:
-              print(e)
+          curl -s -D - -o /tmp/b403 -A 'Mozilla/5.0' https://fortissimo.substack.com/feed || true
+          echo '--- body (first 3000 chars) ---'
+          head -c 3000 /tmp/b403; echo
+          grep -oE '<title>[^<]*</title>|cf-[a-z-]+|challenge-platform|Just a moment[^<]*|error code: [0-9]+|Ray ID[^<]*' /tmp/b403 | sort | uniq -c | head -20
+          echo '--- runner egress IP (org only) ---'
+          curl -s https://ipinfo.io/json | python -c 'import json,sys; d=json.load(sys.stdin); print(d.get("org"), d.get("country"))' || true
+      - name: Alternative clients and endpoints
+        run: |
+          python - <<'PY'
+          from curl_cffi import requests as cr
+          urls = [
+            'https://fortissimo.substack.com/feed',
+            'https://fortissimo.substack.com/api/v1/archive?sort=new&limit=3',
+            'https://fortissimo.substack.com/api/v1/posts/ff159-sono-cinese',
+            'https://fortissimo.substack.com/archive',
+            'https://fortissimo.substack.com/sitemap.xml',
+            'https://fortissimo.substack.com/p/ff159-sono-cinese',
+            'https://api.substack.com/feed/publication/562143.rss',
+            'https://substack.com/api/v1/archive?sort=new&limit=3',
+          ]
+          for imp in ['chrome', 'safari', 'firefox']:
+              for u in urls:
+                  try:
+                      r = cr.get(u, impersonate=imp, timeout=30)
+                      print(f'curl_cffi {imp:8} {r.status_code} {len(r.content):7} {u}')
+                  except Exception as e:
+                      print(f'curl_cffi {imp:8} ERR {e} {u}')
           PY
+          for u in https://api.substack.com/feed/publication/562143.rss https://fortissimo.substack.com/sitemap.xml https://fortissimo.substack.com/archive; do
+            printf 'curl %s -> ' "$u"; curl -s -o /dev/null -w '%{http_code}\n' -A 'Mozilla/5.0' "$u"
           done
       - name: Run the fixed sync (dry run)
         run: python scripts/rss_sync_data.py --check
