@@ -16,10 +16,19 @@ Subchapter fields:
 Usage:
   python scripts/rss_sync_data.py --check      # report the gap, write nothing
   python scripts/rss_sync_data.py --apply      # append missing entries to data.js
+  python scripts/rss_sync_data.py --feed saved.xml --apply   # use a feed saved elsewhere
+
+Environment:
+  FF_FEED_URL           alternative RSS URL (mirror/proxy) instead of Substack /feed
+  FF_FEED_FALLBACK_URL  optional second source, tried when Substack is unreachable;
+                        may return RSS or rss2json-style JSON ({"items": [...]})
+  FF_ALLOW_DERIVED_PERMALINKS=1  write derived /i/<slug>/ links when the post page
+                        cannot be fetched (default: abort instead, see below)
 """
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -109,7 +118,7 @@ def live_permalinks(post_url):
     data-href with the canonical permalink already assembled.
     """
     try:
-        html = http_get(post_url).decode("utf-8", "replace")
+        html = http_get(post_url, attempts=2).decode("utf-8", "replace")
     except Exception as exc:  # noqa: BLE001 - network is best-effort
         print(f"  ! could not fetch {post_url} ({exc}); falling back to derived slugs")
         return []
@@ -196,11 +205,18 @@ def parse_post(title, link, subtitle, html):
 
         # Headings and data-hrefs share document order, so index alignment holds.
         idx = len(subchapters)
-        permalink = (
-            permalinks[idx]
-            if idx < len(permalinks)
-            else f"https://fortissimo.substack.com/i/{slug}/{anchor_of(heading)}"
-        )
+        if idx < len(permalinks):
+            permalink = permalinks[idx]
+        elif os.environ.get("FF_ALLOW_DERIVED_PERMALINKS") == "1":
+            permalink = f"https://fortissimo.substack.com/i/{slug}/{anchor_of(heading)}"
+        else:
+            # The derived /i/<slug>/<anchor> form is answered by Substack with 400,
+            # so writing it would publish broken subchapter links. Stop instead.
+            raise PermalinkError(
+                f"no live permalink for '{heading}' ({link} unreachable or changed); "
+                "refusing to write derived /i/<slug>/ links. Run the sync from a network "
+                "that can open Substack post pages, or set FF_ALLOW_DERIVED_PERMALINKS=1."
+            )
 
         subchapters.append(
             {
@@ -222,13 +238,25 @@ def parse_post(title, link, subtitle, html):
     }
 
 
-# Substack sits behind Cloudflare, which answers requests whose User-Agent is
-# "Python-urllib/x.y" with HTTP 403 (Cloudflare error 1010, "banned browser
-# signature"). GitHub-hosted runners also get intermittent 403s on /feed.
-# curl (different TLS/HTTP fingerprint, browser-like headers) is tried first,
-# then urllib with a browser User-Agent; if /feed stays blocked, the feed is
-# rebuilt from Substack's public JSON API (/api/v1/archive + /api/v1/posts/<slug>),
-# whose body_html is the same HTML as the RSS <content:encoded>.
+class PermalinkError(RuntimeError):
+    pass
+
+
+# Substack sits behind Cloudflare.
+#  * From ordinary networks, requests with User-Agent "Python-urllib/x.y" get
+#    HTTP 403 "error code: 1010" (banned browser signature); browser-like
+#    headers pass. curl is tried first, then urllib with browser headers.
+#  * GitHub-hosted runners (Azure IPs) get a Cloudflare managed challenge:
+#    HTTP 403, header "cf-mitigated: challenge", body "Just a moment...".
+#    Tested on 17 Dec 2026 from a runner: /feed, /api/v1/archive, /api/v1/posts,
+#    post pages, sitemap, api.substack.com; curl, urllib, curl_cffi
+#    (chrome/safari/firefox) and headless Chromium were all challenged.
+#    No header or client change gets past that, so the sync also accepts a feed
+#    saved elsewhere (--feed), an alternative URL (FF_FEED_URL) or a fallback
+#    source (FF_FEED_FALLBACK_URL).
+#  * If /feed fails, the feed is rebuilt from Substack's public JSON API
+#    (/api/v1/archive + /api/v1/posts/<slug>); the rebuilt feed produces a
+#    byte-identical data.js for ff.159.
 BROWSER_UA = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/131.0.0.0 Safari/537.36"
@@ -242,6 +270,17 @@ ARCHIVE_API = "https://fortissimo.substack.com/api/v1/archive?sort=new&limit=20"
 POST_API = "https://fortissimo.substack.com/api/v1/posts/{slug}"
 
 
+def _check(status, body, client):
+    if status == 200:
+        return body
+    hint = ""
+    if status == 403 and (b"Just a moment" in body[:3000] or b"challenge-platform" in body[:5000]):
+        hint = " (Cloudflare challenge: this network is challenged by Substack)"
+    elif status == 403 and b"error code: 1010" in body[:200]:
+        hint = " (Cloudflare error 1010: client signature banned)"
+    raise RuntimeError(f"{client} HTTP {status}{hint}")
+
+
 def _curl_get(url, timeout=60):
     curl = shutil.which("curl")
     if not curl:
@@ -251,28 +290,33 @@ def _curl_get(url, timeout=60):
         cmd += ["-H", f"{k}: {v}"]
     out = subprocess.run(cmd + [url], capture_output=True, timeout=timeout + 10)
     body, _, code = out.stdout.rpartition(b"\n")
-    status = int(code) if code.isdigit() else 0
-    if out.returncode != 0 or status != 200:
-        detail = out.stderr.decode("utf-8", "replace").strip() or body[:40].decode("utf-8", "replace")
-        raise RuntimeError(f"curl exit {out.returncode}, HTTP {status}: {detail}")
-    return body
+    if out.returncode != 0:
+        raise RuntimeError(f"curl exit {out.returncode}: {out.stderr.decode('utf-8', 'replace').strip()}")
+    return _check(int(code) if code.isdigit() else 0, body, "curl")
 
 
 def _urllib_get(url, timeout=60):
     req = urllib.request.Request(url, headers=BROWSER_HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        return _check(e.code, e.read() or b"", "urllib")
 
 
 def http_get(url, attempts=3):
     """GET url via curl, then urllib with browser headers; retry transient errors."""
     errors = []
     for attempt in range(attempts):
+        challenged = False
         for name, fn in (("curl", _curl_get), ("urllib", _urllib_get)):
             try:
                 return fn(url)
             except Exception as exc:  # noqa: BLE001 - collected and reported below
                 errors.append(f"{name}: {exc}")
+                challenged = challenged or "Cloudflare challenge" in str(exc)
+        if challenged:
+            break  # a managed challenge does not clear by retrying
         if attempt < attempts - 1:
             time.sleep(3 * (attempt + 1))
     raise RuntimeError(f"GET {url} failed: " + " | ".join(errors[-4:]))
@@ -283,10 +327,29 @@ def _rss_cdata(text):
     return "".join(c if ord(c) < 128 else f"&#{ord(c)};" for c in (text or ""))
 
 
-def feed_from_api():
-    """Rebuild an RSS document equivalent to /feed from Substack's public JSON API."""
+def _rss_doc(items):
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">'
+        "<channel>" + "".join(items) + "</channel></rss>"
+    ).encode("utf-8")
+
+
+def _item(title, link, description, html):
     from xml.sax.saxutils import escape
 
+    return (
+        "<item>"
+        f"<title><![CDATA[{(title or '').replace(']]>', '')}]]></title>"
+        f"<link>{escape(link or '')}</link>"
+        f"<description><![CDATA[{_rss_cdata(description)}]]></description>"
+        f"<content:encoded><![CDATA[{(html or '').replace(']]>', ']]]]><![CDATA[>')}]]></content:encoded>"
+        "</item>"
+    )
+
+
+def feed_from_api():
+    """Rebuild an RSS document equivalent to /feed from Substack's public JSON API."""
     archive = json.loads(http_get(ARCHIVE_API).decode("utf-8"))
     posts = archive.get("posts", []) if isinstance(archive, dict) else archive
     items = []
@@ -298,46 +361,78 @@ def feed_from_api():
         if d.get("audience") not in (None, "everyone"):
             continue  # paywalled: the RSS item would not carry the full body either
         link = d.get("canonical_url") or f"https://fortissimo.substack.com/p/{slug}"
-        items.append(
-            "<item>"
-            f"<title><![CDATA[{(d.get('title') or '').replace(']]>', '')}]]></title>"
-            f"<link>{escape(link)}</link>"
-            f"<description><![CDATA[{_rss_cdata(d.get('description'))}]]></description>"
-            f"<content:encoded><![CDATA[{d.get('body_html') or ''}]]></content:encoded>"
-            "</item>"
+        items.append(_item(d.get("title"), link, d.get("description"), d.get("body_html")))
+    return _rss_doc(items)
+
+
+def normalize_feed(raw, source):
+    """Return RSS bytes; convert rss2json-style JSON ({"items": [...]}) to RSS."""
+    stripped = raw.lstrip()
+    if stripped.startswith(b"{"):
+        data = json.loads(stripped.decode("utf-8"))
+        items = data.get("items") if isinstance(data, dict) else None
+        if not items:
+            raise RuntimeError(f"{source}: JSON without items")
+        print(f"feed: {source} returned JSON with {len(items)} items; converted to RSS")
+        return _rss_doc(
+            [_item(i.get("title"), i.get("link"), i.get("description"), i.get("content")) for i in items]
         )
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>'
-        '<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">'
-        "<channel>" + "".join(items) + "</channel></rss>"
-    )
-    return xml.encode("utf-8")
+    if b"<rss" in raw[:1000] or b"<item" in raw:
+        return raw
+    raise RuntimeError(f"{source}: response is neither RSS nor feed JSON")
 
 
-def fetch_feed():
+def fetch_feed(feed_url=None):
+    primary = feed_url or os.environ.get("FF_FEED_URL") or FEED_URL
+    problems = []
     try:
-        raw = http_get(FEED_URL)
-        if b"<rss" in raw[:500] or b"<item" in raw:
-            print(f"feed: fetched {FEED_URL} ({len(raw)} bytes)")
-            return raw
-        print("  ! /feed answered 200 but not RSS; trying the JSON API")
+        raw = normalize_feed(http_get(primary), primary)
+        print(f"feed: fetched {primary} ({len(raw)} bytes)")
+        return raw
     except Exception as exc:  # noqa: BLE001
-        print(f"  ! /feed unavailable ({exc}); falling back to Substack JSON API")
-    raw = feed_from_api()
-    print(f"feed: rebuilt from Substack JSON API ({len(raw)} bytes)")
-    return raw
+        problems.append(str(exc))
+        print(f"  ! {primary} unavailable ({exc})")
+    if primary == FEED_URL or "substack.com" in primary:
+        try:
+            raw = feed_from_api()
+            print(f"feed: rebuilt from Substack JSON API ({len(raw)} bytes)")
+            return raw
+        except Exception as exc:  # noqa: BLE001
+            problems.append(str(exc))
+            print(f"  ! Substack JSON API unavailable ({exc})")
+    fallback = os.environ.get("FF_FEED_FALLBACK_URL")
+    if fallback:
+        try:
+            raw = normalize_feed(http_get(fallback), fallback)
+            print(f"feed: fetched fallback {fallback} ({len(raw)} bytes)")
+            return raw
+        except Exception as exc:  # noqa: BLE001
+            problems.append(str(exc))
+            print(f"  ! fallback {fallback} unavailable ({exc})")
+    raise RuntimeError(
+        "Could not obtain the Substack feed. If the log says 'Cloudflare challenge', "
+        "Substack is challenging this runner's network: run the workflow on a "
+        "self-hosted runner (repository variable RSS_SYNC_RUNNER), pass a saved feed "
+        "with the feed_path input, or set FF_FEED_URL / FF_FEED_FALLBACK_URL to a "
+        "reachable mirror. Details: " + " | ".join(problems)
+    )
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="write the missing entries to data.js")
     ap.add_argument("--check", action="store_true", help="report the gap only")
-    ap.add_argument("--feed", help="local feed XML instead of fetching")
+    ap.add_argument("--feed", help="local feed XML (or rss2json-style JSON) instead of fetching")
+    ap.add_argument("--feed-url", help="RSS URL to fetch instead of the Substack /feed")
     args = ap.parse_args()
 
     import xml.etree.ElementTree as ET
 
-    raw = Path(args.feed).read_bytes() if args.feed else fetch_feed()
+    if args.feed:
+        raw = normalize_feed(Path(args.feed).read_bytes(), args.feed)
+        print(f"feed: read local file {args.feed} ({len(raw)} bytes)")
+    else:
+        raw = fetch_feed(args.feed_url)
     root = ET.fromstring(raw)
 
     prefix, data = load_data()
@@ -391,4 +486,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (PermalinkError, RuntimeError) as exc:
+        print(f"::error::{exc}" if os.environ.get("GITHUB_ACTIONS") else f"ERROR: {exc}")
+        sys.exit(1)
