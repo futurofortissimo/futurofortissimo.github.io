@@ -3,7 +3,16 @@ name: Substack RSS Sync
 on:
   schedule:
     - cron: '0 7 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      feed_path:
+        description: 'Optional path in the repo to a feed saved from a network that can reach Substack (RSS XML or rss2json-style JSON)'
+        required: false
+        default: ''
+      feed_url:
+        description: 'Optional RSS URL to use instead of https://fortissimo.substack.com/feed (mirror or proxy)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -11,7 +20,10 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    # GitHub-hosted runners are challenged by Cloudflare on fortissimo.substack.com.
+    # Set the repository variable RSS_SYNC_RUNNER to a self-hosted runner label to
+    # run the sync from a network that can reach Substack.
+    runs-on: ${{ vars.RSS_SYNC_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,7 +42,16 @@ jobs:
           node-version: '20'
 
       - name: Sync Substack RSS into data.js
-        run: python scripts/rss_sync_data.py --apply
+        env:
+          FF_FEED_URL: ${{ inputs.feed_url || vars.FF_FEED_URL }}
+          FF_FEED_FALLBACK_URL: ${{ vars.FF_FEED_FALLBACK_URL }}
+          FEED_PATH: ${{ inputs.feed_path }}
+        run: |
+          if [ -n "$FEED_PATH" ]; then
+            python scripts/rss_sync_data.py --apply --feed "$FEED_PATH"
+          else
+            python scripts/rss_sync_data.py --apply
+          fi
 
       - name: Translate new/changed issues to English + Hindi (only if TRANSLATE_API_KEY secret is set)
         env:
@@ -77,13 +98,26 @@ jobs:
           git add -A
           git commit -m "chore(rss-sync): sync Substack issues, SEO pages, libri, feed & sitemap"
           git push -f origin bot/rss-sync
-          OPEN_PR=$(gh pr list --head bot/rss-sync --state open --json number --jq '.[0].number // empty')
-          if [ -z "$OPEN_PR" ]; then
-            gh pr create \
+          OPEN_PR=$(gh pr list --head bot/rss-sync --state open --json number --jq '.[0].number // empty' || true)
+          if [ -n "$OPEN_PR" ]; then
+            echo "Updated existing PR #$OPEN_PR"
+          elif gh pr create \
               --base main \
               --head bot/rss-sync \
               --title "chore(rss-sync): aggiornamento automatico archivio da Substack" \
-              --body "Sincronizzazione automatica da \`https://fortissimo.substack.com/feed\` via \`scripts/rss_sync_data.py\`, rigenerazione pagine SEO trilingue (\`archivio/\`, \`en/archive/\`, \`hi/archive/\`), traduzioni \`i18n/\`, \`libri/books_cited.json\`, \`sitemap.xml\` e \`feed.xml\`."
+              --body "Sincronizzazione automatica da \`https://fortissimo.substack.com/feed\` via \`scripts/rss_sync_data.py\`, rigenerazione pagine SEO trilingue (\`archivio/\`, \`en/archive/\`, \`hi/archive/\`), traduzioni \`i18n/\`, \`libri/books_cited.json\`, \`sitemap.xml\` e \`feed.xml\`."; then
+            :
           else
-            echo "Updated existing PR #$OPEN_PR"
+            # The synced commit is already on bot/rss-sync. Runs on 23 Nov and 16 Dec 2026
+            # synced fine but failed here: "GitHub Actions is not permitted to create or
+            # approve pull requests". Keep the run green and point to the branch.
+            COMPARE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...bot/rss-sync?expand=1"
+            echo "::warning title=PR not opened::Synced issues are on branch bot/rss-sync, but the pull request could not be created. Open it here: ${COMPARE}"
+            {
+              echo "### Substack RSS sync: branch updated, PR not opened"
+              echo
+              echo "The synced commit was pushed to \`bot/rss-sync\`. Creating the PR failed (for example because *Allow GitHub Actions to create and approve pull requests* is disabled)."
+              echo
+              echo "[Open a PR from bot/rss-sync](${COMPARE})"
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
