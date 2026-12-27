@@ -1,5 +1,138 @@
 export const rawData = [
     {
+        "url": "https://fortissimo.substack.com/p/ff160-natale-singolare",
+        "title": "🎼 ff.160 Vigilia singolare",
+        "subtitle": "Sam Altman dice che siamo alla vigilia della singolarit&#224;. Si possono chiedere in regalo 8 ore di sonno filate?",
+        "keypoints": [
+            "Siamo alla “vigilia” della singolarità?",
+            "Biro BIC su Nettuno?",
+            "La mia letterina: 8 ore di sonno!"
+        ],
+        "subchapters": [
+            {
+                "title": "🎄 ff.160.1 Il primo Natale “singolare”?",
+                "link": "https://fortissimo.substack.com/i/228533948/ff1601-il-primo-natale-singolare",
+                "content": "È Natale, è Natale! Oggi è nato il singolare. 72 numeri fa ( 🎼 ff.88 Singolarità nel 2029? ), nel marzo 2024, la newsletter parlava (cito) dell[“avvento ( no pun intended ) dell’AGI”, l’intelligenza artificiale generale]. Sembra che nel 2026 siamo passati dall’avvento alla vigilia: “ we are on the eve of the singularity ”, anche secondo Altman. Ecco alcune sue riflessioni su questo periodo “singolare”: La cosa più strana, finora, dell’esperienza di vivere attraverso la singolarità è quanto sia diventato strano il tempo. È qualcosa che avverto molto più intensamente di qualsiasi altro cambiamento che tutto questo abbia finora apportato alla mia vita. Nulla di ciò che è accaduto in passato è davvero indicativo di ciò che accadrà ora, dal momento che la velocità con cui scorre il tempo è così diversa. E come ovviare: Innanzitutto, abbiamo iniziato a rendere pubblica la perplexity dei nostri modelli, affinché le persone possano farsi un’idea della rapidità con cui stanno diventando più intelligenti. Ma quando i modelli diventano molto più intelligenti degli esseri umani, diventa difficile avere un’intuizione affidabile di ciò che saranno in grado di fare e della velocità con cui lo faranno. Si tratterà di mille anni di progresso? Di cento? O di qualcosa di completamente diverso?",
+                "images": [],
+                "references": [
+                    {
+                        "text": "we are on the eve of the singularity",
+                        "url": "https://www.youtube.com/watch?v=oXqDllZfe5g&t=2139s"
+                    }
+                ],
+                "connections": [
+                    {
+                        "text": "🎼 ff.88 Singolarità nel 2029?",
+                        "url": "https://fortissimo.substack.com/p/ff88-singolarita-nel-2029"
+                    }
+                ]
+            },
+            {
+                "title": "🤔 ff.160.2 Perplessità e altre singolarità",
+                "link": "https://fortissimo.substack.com/i/228533948/ff1602-perplessita-e-altre-singolarita",
+                "content": "Una dimostrazione? Basta guardare dove la super intelligenza può già ampiamente essere applicata, matematica e cybersecurity , ecco altri grafici “singolari”: Perplessi? Non siete gli unici. Per mostrare - aldilà di benchmark e settori specifici - come questi modelli stiano accelerando nella loro intelligenza, proprio Altman e OpenAI hanno condiviso il loro grafico di “perplessità”. Sulle Y c’è quanto un modello è “perplesso”, nel suo processo di auto-complete , di next-token-prediction : tanto meno si sorprende, tanto più è intelligente. L’accelerazione è comunque sempre più visibile, anche da grafici come questo: un lavoratore di Anthropic fa in 4 ore quello che a marzo richiedeva un mese di lavoro.",
+                "images": [
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/c212646e-48a6-44aa-93f4-c69bbc8e5d04_978x853.png",
+                        "caption": ""
+                    },
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/644392e4-65d2-4cb7-a1d8-8c32cca3de18_583x635.png",
+                        "caption": ""
+                    }
+                ],
+                "references": [
+                    {
+                        "text": "tanto meno si sorprende, tanto più è intelligente.",
+                        "url": "https://openai.com/index/perplexity-and-intelligence/"
+                    }
+                ],
+                "connections": []
+            },
+            {
+                "title": "🪐 ff.160.3 Rivoluzione copernicana, ancora",
+                "link": "https://fortissimo.substack.com/i/228533948/ff1603-rivoluzione-copernicana-ancora",
+                "content": "Il matematico Terence Tao si unisce a questo coro, dicendo che siamo innanzi a una “rivoluzione copernicana cognitiva”: come Copernico ci ha tolto dal centro dell’universo fisico, Darwin da quello biologico, Freud da quello mentale; Altman/Amodei (o Astra/Fable) ci hanno tolto il trono dell’intelligenza. Comunque, cogliere la portata di questa super-intelligenza è difficile, se si limita a ambiti astratti come web security o premi da medaglia Fields. Ecco allora qualche esempio più “terra-a-terra” (GPT 5.5 Terra, if you wish ). GPT-6.3 Astra è in grado di ricostruire quanto scritto su un foglio semplicemente analizzando il movimento di una biro, come in questo video del 2019 con Meghan Markle. Nolan Koblischke e il suo Claude hanno riaperto, analizzando immagini NASA del 2010, la disputa riguardo l’esistenza di un “Pianeta Nove” oltre Nettuno (indipendentemente proposto anche da un gruppo del MIT ). Biro e Nettuno: altro cerchio magico che si chiude. Proprio Nettuno, infatti, era stato ipotizzato su carta, “in punta di penna” ( du bout de sa plume ) da Urbain Le Verrier nel 1846 . Biro invisibile o meno, quindi, occhio a quello che scrivete sui biglietti di Natale!",
+                "images": [
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/db7c6dde-8ffd-4d5e-8d30-944286c4861c_799x271.png",
+                        "caption": ""
+                    }
+                ],
+                "references": [
+                    {
+                        "text": "Terence Tao",
+                        "url": "https://www.youtube.com/watch?v=yANot0ZsjvQ&t=5696s"
+                    },
+                    {
+                        "text": "Nolan Koblischke",
+                        "url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data"
+                    },
+                    {
+                        "text": "un gruppo del MIT",
+                        "url": "https://arxiv.org/abs/2611.18452"
+                    },
+                    {
+                        "text": "da Urbain Le Verrier nel 1846",
+                        "url": "https://observatoiredeparis.psl.eu/IMG/pdf/le_verrier_a_l_observatoire_de_paris.pdf#page=10"
+                    }
+                ],
+                "connections": []
+            },
+            {
+                "title": "🪆 ff.160.4 L’intelligenza non è mai stata il punto",
+                "link": "https://fortissimo.substack.com/i/228533948/ff1604-lintelligenza-non-e-mai-stata-il-punto",
+                "content": "Siamo davanti insomma, ogni giorno, a un mondo più complesso, fuori, ma profondo, dentro. Bella questa rilettura di Ilia Delio del gesuita e paleontologo Pierre Teilhard de Chardin: L’evoluzione non è soltanto l’espansione esteriore della complessità. È anche l’intensificazione interiore dell’esperienza. A ogni autentico progresso nell’organizzazione corrisponde un approfondimento dell’interiorità. L’universo non diventa semplicemente più complesso: diventa più interiore. È questa la sua legge della complessità-coscienza: le due traiettorie - la complessificazione verso l’esterno e l’interiorizzazione verso l’interno - sono un’unica traiettoria, osservata da due prospettive.",
+                "images": [],
+                "references": [
+                    {
+                        "text": "Ilia Delio Intelligence Was Never the Point: Interior to Interiority in the Age of AI From where I stand, we are having the wrong argument about artificial intelligence… Read more 5 months ago · 120 likes · 4 comments · Ilia Delio",
+                        "url": "https://iliadelio.substack.com/p/intelligence-was-never-the-point?utm_source=substack&utm_campaign=post_embed&utm_medium=web&embedding_publication_id=562143"
+                    }
+                ],
+                "connections": []
+            },
+            {
+                "title": "🛌 ff.160.5 Sonno?",
+                "link": "https://fortissimo.substack.com/i/228533948/ff1605-sonno",
+                "content": "Una profondità che ci toglie il sonno: ormai tra notifiche social, il tempo che scorre singolarmente veloce e le infinite potenzialità offerte dall’AI, non riusciamo più a stare a letto. Lo trovo paradossale. Abbiamo risolto praticamente tutto: cibo, protezione dalle intemperie, salute, vivendo meglio di qualsiasi re o imperatore mai esistito, eppure, anche muniti di WHOOP, ashwagandha e Eight Sleep non riusciamo a dormire. Non riesce a dormire neanche Samantha Harvey, vincitrice con Orbital del Booker Prize nel 2024 . Ha raccolto in un libro le sue Le infinite notti : In Siria la gente dorme sotto le bombe, perché tu non riesci a dormire sdraiata sul tuo materasso gigante con la trapunta invernale, i capelli profumati di alghe kelp sul cuscino di piuma ecologica, sotto un cielo senza bombe? Quale pisello disturba il tuo sonno, principessa? Un’Audi di passaggio? Quale povertà di spirito ti ha spinta ad affidarti ai farmaci per riuscire in quella che è l’eredità naturale di tutti gli animali, ovunque e per sempre? Samantha Harvey, Le infinite notti Non riusciamo a dormire proprio come da piccoli, la notte prima di Natale, in attesa dei doni. E’ una vigilia strana, questa della singolarità. Chissà cosa troveremo sotto l’albero. Speriamo almeno 8 ore di sonno. 8 sleep. E con questo è tutto. Buon Natale e al prossimo 10, 20 o 30! Intanto, se vuoi, puoi lasciare: ☕ un caffè ❤️ un cuoricino © futuro fortissimo | michele merelli",
+                "images": [
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/6dfb900e-8024-4314-9ea7-f6e9720ae484_955x1500.jpeg",
+                        "caption": "Le infinite notti, Samantha Harvey (via futuro fortissimo)"
+                    },
+                    {
+                        "src": "https://substack-post-media.s3.amazonaws.com/public/images/a9105f33-434b-41c7-b1a5-6625996da84f_1507x841.png",
+                        "caption": "La homepage natalizia di Eight Sleep, che però mi sa un po’ di Taffo."
+                    }
+                ],
+                "references": [
+                    {
+                        "text": "Eight Sleep",
+                        "url": "https://www.eightsleep.com/"
+                    },
+                    {
+                        "text": "Booker Prize nel 2024",
+                        "url": "https://thebookerprizes.com/media-centre/press-releases/orbital-by-samantha-harvey-wins-the-booker-prize-2024"
+                    },
+                    {
+                        "text": "Le infinite notti Le infinite notti, Samantha Harvey (via futuro fortissimo)",
+                        "url": "https://link.amazon/B0d5xOUWL"
+                    },
+                    {
+                        "text": "un caffè",
+                        "url": "https://www.paypal.com/paypalme/MicheleMerelli"
+                    },
+                    {
+                        "text": "michele merelli",
+                        "url": "https://www.linkedin.com/in/michelemerelli/"
+                    }
+                ],
+                "connections": []
+            }
+        ]
+    },
+    {
         "url": "https://fortissimo.substack.com/p/ff159-sono-cinese",
         "title": "🎼 ff.159 Sono cinese!",
         "subtitle": "Citt&#224; grandi come Paesi, Stati che costruiscono e il carattere del cambiamento",
